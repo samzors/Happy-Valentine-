@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Valentine 💘</title>
+
+<style>
+body {
+  margin: 0;
+  background: #fff;
+  font-family: 'Dancing Script', cursive;
+  color: #ff0066;
+  overflow: hidden;
+}
+
+canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 80%;
+  height: 80%;
+}
+
+.header {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.3rem;
+  text-shadow: 0 0 10px #ff0066, 0 0 30px #ff3399;
+  animation: pulse 1.5s infinite;
+  z-index: 10;
+}
+
+.button {
+  position: absolute;
+  top: 80%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ff0066;
+  border: none;
+  padding: 14px 40px;
+  font-size: 1.2rem;
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+  display: none;
+  z-index: 10;
+}
+
+.mute-btn {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: #ff0066;
+  border: none;
+  padding: 8px 15px;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  z-index: 20;
+}
+
+/* LETTER PAGE */
+#letterPage {
+  display: none;
+  background: lightpink;
+  min-height: 100vh;
+  padding: 30px;
+  font-family: 'Playfair Display', serif;
+}
+
+#letterPage h1 {
+  color: #ff0066;
+  text-align: center;
+}
+
+.letter {
+  color: #000;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.signature {
+  margin-top: 20px;
+  text-align: right;
+  font-family: 'Dancing Script', cursive;
+  font-size: 1.4rem;
+  color: #ff0066;
+}
+
+#waShare {
+  background: #25D366;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  font-size: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 30px;
+}
+
+/* ADMIN PANEL */
+#adminPanel {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  color: black;
+  width: 90%;
+  max-width: 400px;
+  padding: 20px;
+  border-radius: 12px;
+  z-index: 9999;
+}
+
+#adminPanel textarea,
+#adminPanel input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px;
+}
+
+#adminPanel button {
+  width: 100%;
+  padding: 10px;
+  background: #ff0066;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+@keyframes pulse {
+  0% { text-shadow: 0 0 10px #ff0066; }
+  50% { text-shadow: 0 0 30px #ff3399; }
+  100% { text-shadow: 0 0 10px #ff0066; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="c"></canvas>
+
+<div class="header" id="typing"></div>
+<button class="button" id="letterBtn">Letter 💘</button>
+<button class="mute-btn" id="muteBtn">Mute 🔇</button>
+
+<div id="letterPage">
+  <h1>💘 Happy Valentine’s Day 💘</h1>
+  <div class="letter" id="letterText"></div>
+  <div class="signature" id="signatureText"></div>
+  <button id="waShare">Share on WhatsApp</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel">
+  <h3>Admin Panel</h3>
+  <textarea id="adminMessage"></textarea>
+  <input id="adminName" placeholder="Signature name">
+  <button onclick="saveContent()">Save</button>
+</div>
+
+<audio id="song" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* CANVAS */
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+c.width = innerWidth * 0.7;
+c.height = innerHeight * 0.7;
+
+/* MUSIC */
+const song = document.getElementById("song");
+let started = false;
+document.body.addEventListener("click", () => {
+  if (!started) {
+    song.play();
+    started = true;
+  }
+});
+
+document.getElementById("muteBtn").onclick = () => {
+  song.muted = !song.muted;
+};
+
+/* HEART */
+let heart = [];
+for (let i = 0; i < 300; i++) {
+  let t = i / 300 * Math.PI * 2;
+  let s = Math.min(c.width, c.height) / 2.5;
+  heart.push({
+    x: c.width/2 + s * Math.pow(Math.sin(t), 3),
+    y: c.height/2 - s * (13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/16
+  });
+}
+
+let particles = heart.map(p => ({
+  x: Math.random()*c.width,
+  y: Math.random()*c.height,
+  tx: p.x,
+  ty: p.y
+}));
+
+function animate() {
+  ctx.clearRect(0,0,c.width,c.height);
+  particles.forEach(p => {
+    p.x += (p.tx - p.x)*0.04;
+    p.y += (p.ty - p.y)*0.04;
+    ctx.fillStyle = "#ff0066";
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,2,0,Math.PI*2);
+    ctx.fill();
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* TYPING */
+const typing = document.getElementById("typing");
+const text = "Happy Valentine’s Day";
+let i = 0;
+let typeInt = setInterval(() => {
+  typing.textContent = text.slice(0, i++) + "|";
+  if (i > text.length) {
+    clearInterval(typeInt);
+    typing.textContent = text;
+    document.getElementById("letterBtn").style.display = "block";
+  }
+}, 200);
+
+/* LETTER SWITCH */
+document.getElementById("letterBtn").onclick = () => {
+  c.style.display = "none";
+  typing.style.display = "none";
+  document.getElementById("letterBtn").style.display = "none";
+  document.getElementById("letterPage").style.display = "block";
+};
+
+/* CONTENT STORAGE */
+const DEFAULT_MSG =
+`My Classmate,
+
+I wish you a pleasant Valentine’s Day.
+May success, growth, and happiness follow you in your academic journey.
+
+Warm regards,`;
+
+const DEFAULT_NAME = "A Classmate";
+
+function loadContent() {
+  document.getElementById("letterText").innerText =
+    localStorage.getItem("msg") || DEFAULT_MSG;
+
+  document.getElementById("signatureText").innerText =
+    localStorage.getItem("name") || DEFAULT_NAME;
+}
+
+loadContent();
+
+/* ADMIN */
+function openAdmin() {
+  const pass = prompt("Admin password");
+  if (pass === "admin123") {
+    document.getElementById("adminPanel").style.display = "block";
+    document.getElementById("adminMessage").value =
+      localStorage.getItem("msg") || DEFAULT_MSG;
+    document.getElementById("adminName").value =
+      localStorage.getItem("name") || DEFAULT_NAME;
+  }
+}
+
+function saveContent() {
+  localStorage.setItem("msg", document.getElementById("adminMessage").value);
+  localStorage.setItem("name", document.getElementById("adminName").value);
+  document.getElementById("adminPanel").style.display = "none";
+  loadContent();
+}
+
+/* LONG PRESS (MOBILE) */
+let timer;
+document.addEventListener("touchstart", () => {
+  timer = setTimeout(openAdmin, 2000);
+});
+document.addEventListener("touchend", () => clearTimeout(timer));
+
+/* WHATSAPP SHARE */
+document.getElementById("waShare").onclick = () => {
+  const msg = `💘 Valentine Message 💘\n\n${window.location.href}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg));
+};
+</script>
+
+</body>
+</html>
